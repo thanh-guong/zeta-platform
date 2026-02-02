@@ -1,0 +1,26 @@
+logging:
+  level:
+    root: ${LOGGING_LEVEL:INFO}
+spring:
+  application:
+    name: pecms
+  datasource:
+    url: jdbc:h2:mem:pecmsdb
+    driver-class-name: org.h2.Driver
+    username: ${DB_USERNAME}
+    password: ${DB_PW}
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: true
+  h2:
+    console:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          #issuer-uri: http://userms:9010
+          jwk-set-uri: http://userms:9010/oauth2/jwks
+          audience: PEC
+server:
+  port: ${SERVER_PORT:9000}

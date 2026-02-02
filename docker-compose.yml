@@ -1,0 +1,17 @@
+services:
+  pecms:
+    image: pecms
+    build: ./pecms
+    ports:
+      - "9000:9000"
+    env_file:
+      - ./.env
+      - ./pecms/.env
+  userms:
+    image: userms
+    build: ./userms
+    ports:
+      - "9010:9010"
+    env_file:
+      - ./.env
+      - ./userms/.env

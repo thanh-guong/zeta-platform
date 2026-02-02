@@ -1,0 +1,14 @@
+<configuration scan="true">
+
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+
+    <appender name="ELK_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"app":"pecms"}</customFields>
+        </encoder>
+    </appender>
+
+    <root>
+        <appender-ref ref="ELK_CONSOLE"/>
+    </root>
+</configuration>

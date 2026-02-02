@@ -1,0 +1,28 @@
+logging:
+  level:
+    root: ${LOGGING_LEVEL:INFO}
+spring:
+  application:
+    name: userms
+  datasource:
+    url: jdbc:h2:mem:usermsdb
+    driver-class-name: org.h2.Driver
+    username: ${DB_USERNAME}
+    password: ${DB_PW}
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: true
+  h2:
+    console:
+      enabled: true
+  security:
+    oauth2:
+        authorizationserver:
+          issuer: http://localhost:${SERVER_PORT:9010}
+          userms-client:
+            client-id: ${USERMS_CLIENT_AUTH_CLIENT_ID}
+            secret: ${USERMS_CLIENT_AUTH_SECRET}
+            token-expiration: ${USERMS_CLIENT_TOKEN_EXPIRATION:1h}
+server:
+  port: ${SERVER_PORT}
+  shutdown: graceful
