@@ -7,6 +7,7 @@ services:
     env_file:
       - ./.env
       - ./pecms/.env
+    stop_grace_period: 30s
   userms:
     image: userms
     build: ./userms
@@ -15,3 +16,4 @@ services:
     env_file:
       - ./.env
       - ./userms/.env
+    stop_grace_period: 30s
