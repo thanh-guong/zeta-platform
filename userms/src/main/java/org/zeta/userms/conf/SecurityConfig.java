@@ -20,6 +20,7 @@ import org.springframework.security.oauth2.server.authorization.client.InMemoryR
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
+import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
@@ -56,15 +57,13 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(RequestMappingConstants.REQUEST_MAPPING_AUTH_LOGIN).permitAll()
-                        // .requestMatchers(RequestMappingConstants.REQUEST_MAPPING_USER + "/**").permitAll() // TODO limit
                         .requestMatchers(RequestMappingConstants.REQUEST_MAPPING_H2_CONSOLE + "/**").permitAll() // TODO OK demo
 
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions(frame -> frame.disable())) // needed for H2 console
+                .formLogin(Customizer.withDefaults())
                 // OAuth2 Resource Server (JWT)
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         return http.build();
@@ -82,7 +81,8 @@ public class SecurityConfig {
         OAuth2AuthorizationServerConfigurer configurer = new OAuth2AuthorizationServerConfigurer();
         http.securityMatcher(configurer.getEndpointsMatcher()) // oauth2 endpoints
                 .with(configurer, Customizer.withDefaults())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+                .formLogin(Customizer.withDefaults());
         return http.build();
     }
 
@@ -95,14 +95,20 @@ public class SecurityConfig {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         String encodedSecret = encoder.encode(userMsClientSecret);
 
-        RegisteredClient client = RegisteredClient.withId(String.valueOf(UUID.randomUUID()))
+        RegisteredClient client = RegisteredClient.withId(UUID.randomUUID().toString())
                 .clientId(userMsClientId)
                 .clientSecret(encodedSecret)
-                .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
+                .redirectUri("http://localhost:9020/login/oauth2/code/userms") // TODO refactor
                 .scope("read") // TODO scopes
-                .tokenSettings(TokenSettings.builder().accessTokenTimeToLive(userMsClientTokenExpiration).build())
+                .scope("write")
+                .tokenSettings(TokenSettings.builder()
+                        .accessTokenTimeToLive(userMsClientTokenExpiration)
+                        .build())
                 .build();
+
         return new InMemoryRegisteredClientRepository(client);
     }
 
@@ -126,10 +132,18 @@ public class SecurityConfig {
      */
     @Bean
     OAuth2TokenCustomizer<JwtEncodingContext> jwtCustomizer() {
+        // TODO retrieve user from db, to handle grants
         return context -> {
             if (context.getTokenType().getValue().equals(OAuth2TokenType.ACCESS_TOKEN.getValue())) {
                 context.getClaims().claim("aud", List.of(ServiceEnum.PEC)); // TODO Forces aud=PEC to every generated token
             }
         };
+    }
+
+    @Bean
+    public AuthorizationServerSettings authorizationServerSettings() {
+        return AuthorizationServerSettings.builder()
+                .issuer("http://localhost:9020")
+                .build();
     }
 }
