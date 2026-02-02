@@ -21,8 +21,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          #issuer-uri: http://userms:9010
-          jwk-set-uri: http://userms:9010/oauth2/jwks
+          #issuer-uri: http://userms:9020
+          jwk-set-uri: http://userms:9020/oauth2/jwks
           audience: PEC
 server:
   port: ${SERVER_PORT:9000}

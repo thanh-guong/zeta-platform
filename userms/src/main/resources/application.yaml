@@ -20,11 +20,11 @@ spring:
   security:
     oauth2:
       authorizationserver:
-        issuer: http://localhost:${SERVER_PORT:9010}
+        issuer: http://localhost:${SERVER_PORT:9020}
         userms-client:
           client-id: ${USERMS_CLIENT_AUTH_CLIENT_ID}
           secret: ${USERMS_CLIENT_AUTH_SECRET}
           token-expiration: ${USERMS_CLIENT_TOKEN_EXPIRATION:1h}
 server:
-  port: ${SERVER_PORT:9010}
+  port: ${SERVER_PORT:9020}
   shutdown: graceful

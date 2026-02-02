@@ -13,6 +13,6 @@ WORKDIR /app
 
 COPY --from=build /app/target/userms-0.0.1-SNAPSHOT.jar app.jar
 
-EXPOSE 9010
+EXPOSE 9020
 
 ENTRYPOINT ["java","-jar","app.jar"]

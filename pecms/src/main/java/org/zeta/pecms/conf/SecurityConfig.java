@@ -44,7 +44,7 @@ public class SecurityConfig {
                 //.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults())); // TODO remove
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
-                                // .jwkSetUri("http://userms:9010/oauth2/jwks") // TODO remove
+                                // .jwkSetUri("http://userms:9020/oauth2/jwks") // TODO remove
                                 .jwtAuthenticationConverter(jwtAuthConverter)
                         )
                 );
